@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WJ Constantine | The Lie of Who You Are</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-bg: #0a0908;
+            --color-text: #e7e5e4;
+            --color-accent: #a8a29e;
+            --color-gold: #d4d4d8;
+            --color-shadow: #1c1917;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            overflow-x: hidden;
+            cursor: none;
+        }
+        
+        .font-serif {
+            font-family: 'Cormorant Garamond', serif;
+        }
+        
+        /* Custom Cursor */
+        .cursor-dot,
+        .cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+        
+        .cursor-dot {
+            width: 5px;
+            height: 5px;
+            background-color: var(--color-text);
+        }
+        
+        .cursor-outline {
+            width: 30px;
+            height: 30px;
+            border: 1px solid rgba(231, 229, 228, 0.3);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+        
+        .cursor-outline.hover {
+            width: 50px;
+            height: 50px;
+            background-color: rgba(231, 229, 228, 0.1);
+            border-color: rgba(231, 229, 228, 0.5);
+        }
+        
+        /* Grain Texture */
+        .grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+        
+        /* Smooth Scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* Text Reveal Animation */
+        .reveal-text {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        .reveal-text.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Chapter Cards */
+        .chapter-card {
+            background: linear-gradient(135deg, rgba(28, 25, 23, 0.8) 0%, rgba(10, 9, 8, 0.9) 100%);
+            border: 1px solid rgba(231, 229, 228, 0.1);
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .chapter-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(231, 229, 228, 0.05), transparent);
+            transition: left 0.6s;
+        }
+        
+        .chapter-card:hover::before {
+            left: 100%;
+        }
+        
+        .chapter-card:hover {
+            border-color: rgba(231, 229, 228, 0.3);
+            transform: translateY(-5px);
+        }
+        
+        .chapter-card.active {
+            border-color: rgba(231, 229, 228, 0.5);
+            background: linear-gradient(135deg, rgba(28, 25, 23, 0.95) 0%, rgba(10, 9, 8, 0.98) 100%);
+        }
+        
+        /* Quote Slider */
+        .quote-slide {
+            opacity: 0;
+            position: absolute;
+            transition: opacity 1s ease-in-out;
+            pointer-events: none;
+        }
+        
+        .quote-slide.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        /* Breathing Animation */
+        @keyframes breathe {
+            0%, 100% { opacity: 0.4; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.02); }
+        }
+        
+        .breathe {
+            animation: breathe 8s ease-in-out infinite;
+        }
+        
+        /* Line Drawing */
+        .line-draw {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            transition: stroke-dashoffset 2s ease-in-out;
+        }
+        
+        .line-draw.visible {
+            stroke-dashoffset: 0;
+        }
+        
+        /* Navigation */
+        .nav-link {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background-color: var(--color-text);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        /* Mobile Menu */
+        .mobile-menu {
+            transform: translateX(100%);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        .mobile-menu.open {
+            transform: translateX(0);
+        }
+        
+        /* Parallax Layers */
+        .parallax-layer {
+            will-change: transform;
+        }
+        
+        /* Input Styling */
+        input, textarea {
+            background: transparent;
+            border: 1px solid rgba(231, 229, 228, 0.2);
+            color: var(--color-text);
+            transition: all 0.3s;
+        }
+        
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: rgba(231, 229, 228, 0.5);
+            background: rgba(231, 229, 228, 0.05);
+        }
+        
+        /* Scroll Indicator */
+        .scroll-indicator {
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        
+        /* Hide scrollbar but keep functionality */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--color-bg);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(231, 229, 228, 0.2);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(231, 229, 228, 0.4);
+        }
+        
+        /* Selection */
+        ::selection {
+            background: rgba(231, 229, 228, 0.2);
+            color: var(--color-text);
+        }
+        
+        /* Mobile Cursor */
+        @media (pointer: coarse) {
+            body {
+                cursor: auto;
+            }
+            .cursor-dot, .cursor-outline {
+                display: none;
+            }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body class="antialiased">
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+    
+    <!-- Grain Overlay -->
+    <div class="grain"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 w-full z-40 px-6 py-6 mix-blend-difference">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <a href="#" class="font-serif text-xl tracking-wider hover-trigger" data-cursor="hover">WJ CONSTANTINE</a>
+            
+            <div class="hidden md:flex space-x-8 text-sm tracking-widest uppercase">
+                <a href="#about" class="nav-link hover-trigger" data-cursor="hover">The Work</a>
+                <a href="#chapters" class="nav-link hover-trigger" data-cursor="hover">Chapters</a>
+                <a href="#philosophy" class="nav-link hover-trigger" data-cursor="hover">Philosophy</a>
+                <a href="#connect" class="nav-link hover-trigger" data-cursor="hover">Connect</a>
+            </div>
+            
+            <button class="md:hidden hover-trigger" data-cursor="hover" id="menuBtn">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu fixed inset-0 bg-stone-950 z-50 flex flex-col justify-center items-center space-y-8 md:hidden" id="mobileMenu">
+        <button class="absolute top-6 right-6 hover-trigger" data-cursor="hover" id="closeMenu">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
+        <a href="#about" class="font-serif text-3xl mobile-link">The Work</a>
+        <a href="#chapters" class="font-serif text-3xl mobile-link">Chapters</a>
+        <a href="#philosophy" class="font-serif text-3xl mobile-link">Philosophy</a>
+        <a href="#connect" class="font-serif text-3xl mobile-link">Connect</a>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center overflow-hidden">
+        <!-- Background Image with Parallax -->
+        <div class="absolute inset-0 z-0 parallax-layer" data-speed="0.5">
+            <div class="absolute inset-0 bg-gradient-to-b from-stone-950/60 via-stone-950/40 to-stone-950 z-10"></div>
+            <img src="/mnt/kimi/upload/thelieofwhoyouarecover.png" alt="The Lie of Who You Are" class="w-full h-full object-cover opacity-40 scale-110 breathe">
+        </div>
+        
+        <!-- Content -->
+        <div class="relative z-20 max-w-5xl mx-auto px-6 text-center">
+            <p class="text-sm tracking-[0.3em] uppercase mb-6 reveal-text text-stone-400">A Work by WJ Constantine</p>
+            <h1 class="font-serif text-5xl md:text-7xl lg:text-8xl leading-tight mb-8 reveal-text" style="transition-delay: 0.1s">
+                The Lie of<br>Who You Are
+            </h1>
+            <p class="font-serif text-xl md:text-2xl italic text-stone-400 mb-12 reveal-text" style="transition-delay: 0.2s">
+                How the World Taught You to Forget Yourself
+            </p>
+            <div class="flex flex-col md:flex-row gap-4 justify-center items-center reveal-text" style="transition-delay: 0.3s">
+                <button class="px-8 py-4 border border-stone-400/30 hover:border-stone-200/60 transition-all duration-300 text-sm tracking-widest uppercase hover:bg-stone-200/5 hover-trigger" data-cursor="hover">
+                    Explore the Book
+                </button>
+                <button class="px-8 py-4 text-stone-400 hover:text-stone-200 transition-all duration-300 text-sm tracking-widest uppercase flex items-center gap-2 hover-trigger" data-cursor="hover" id="watchVideo">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                    Watch the Introduction
+                </button>
+            </div>
+        </div>
+        
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-20 scroll-indicator">
+            <svg class="w-6 h-6 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- About / The Work Section -->
+    <section id="about" class="relative py-32 px-6">
+        <div class="max-w-4xl mx-auto">
+            <div class="grid md:grid-cols-2 gap-16 items-center">
+                <div class="order-2 md:order-1">
+                    <h2 class="font-serif text-4xl md:text-5xl mb-8 reveal-text">The Work</h2>
+                    <div class="space-y-6 text-stone-400 leading-relaxed reveal-text">
+                        <p>
+                            This book isn't something you're required to agree with. No system lives here. It provides no method. You won't find a checklist, a framework to follow, or some rigid sequence for a "guaranteed" result.
+                        </p>
+                        <p>
+                            What you will find here is something else entirely: a series of observations on how a life actually takes shape. How patterns form. How they dig in and persist. And where—if anywhere—real change becomes a possibility.
+                        </p>
+                        <p class="text-stone-200 italic">
+                            "There is something in you that was never named, never categorized, and never broken. Everything else can be."
+                        </p>
+                    </div>
+                    <div class="mt-8 pt-8 border-t border-stone-800 reveal-text">
+                        <p class="text-sm text-stone-500 uppercase tracking-widest mb-2">Published</p>
+                        <p class="text-stone-300">2026</p>
+                    </div>
+                </div>
+                <div class="order-1 md:order-2 relative reveal-text">
+                    <div class="aspect-[3/4] relative overflow-hidden">
+                        <img src="/mnt/kimi/upload/wjconstantineauthor.jpg" alt="WJ Constantine" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-1000 hover-trigger" data-cursor="hover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-stone-950/80 to-transparent"></div>
+                    </div>
+                    <div class="absolute -bottom-6 -left-6 bg-stone-900 p-6 border border-stone-800 max-w-xs">
+                        <p class="font-serif text-lg italic text-stone-300">"For those who carried what was never theirs..."</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Chapters Section -->
+    <section id="chapters" class="relative py-32 px-6 bg-stone-950/50">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-20">
+                <h2 class="font-serif text-4xl md:text-5xl mb-4 reveal-text">The Architecture of Self</h2>
+                <p class="text-stone-400 max-w-2xl mx-auto reveal-text">Explore the chapters. Each one examines a different layer of the constructed identity—and what remains beneath it.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Chapter 1 -->
+                <div class="chapter-card p-8 cursor-pointer hover-trigger reveal-text" data-cursor="hover" data-chapter="1">
+                    <div class="text-stone-500 text-sm tracking-widest mb-4">CHAPTER ONE</div>
+                    <h3 class="font-serif text-2xl mb-4">The Confusion of Identity</h3>
+                    <p class="text-stone-400 text-sm leading-relaxed mb-6">Who told you who you are? Tracing the installation of identity back to its source—and finding what was there before it began.</p>
+                    <div class="flex items-center text-stone-500 text-xs tracking-widest uppercase group-hover:text-stone-300 transition-colors">
+                        <span>Explore</span>
+                        <svg class="w-4 h-4 ml-2 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Chapter 2 -->
+                <div class="chapter-card p-8 cursor-pointer hover-trigger reveal-text" data-cursor="hover" data-chapter="2" style="transition-delay: 0.1s">
+                    <div class="text-stone-500 text-sm tracking-widest mb-4">CHAPTER TWO</div>
+                    <h3 class="font-serif text-2xl mb-4">The Chosen Difficulty</h3>
+                    <p class="text-stone-400 text-sm leading-relaxed mb-6">What if the consciousness that you are chose this life? Not because it was easy, but because of what it would build.</p>
+                    <div class="flex items-center text-stone-500 text-xs tracking-widest uppercase">
+                        <span>Explore</span>
+                        <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Chapter 3 -->
+                <div class="chapter-card p-8 cursor-pointer hover-trigger reveal-text" data-cursor="hover" data-chapter="3" style="transition-delay: 0.2s">
+                    <div class="text-stone-500 text-sm tracking-widest mb-4">CHAPTER THREE</div>
+                    <h3 class="font-serif text-2xl mb-4">The Spectrum Is the Point</h3>
+                    <p class="text-stone-400 text-sm leading-relaxed mb-6">The goal was never to feel good consistently. Difficult emotions are not errors—they are information.</p>
+                    <div class="flex items-center text-stone-500 text-xs tracking-widest uppercase">
+                        <span>Explore</span>
+                        <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Chapter 4 -->
+                <div class="chapter-card p-8 cursor-pointer hover-trigger reveal-text" data-cursor="hover" data-chapter="4" style="transition-delay: 0.3s">
+                    <div class="text-stone-500 text-sm tracking-widest mb-4">CHAPTER FOUR</div>
+                    <h3 class="font-serif text-2xl mb-4">The Filing System</h3>
+                    <p class="text-stone-400 text-sm leading-relaxed mb-6">You were sorted before you could object. Examining the categories that were built without your consent.</p>
+                    <div class="flex items-center text-stone-500 text-xs tracking-widest uppercase">
+                        <span>Explore</span>
+                        <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Chapter 5 -->
+                <div class="chapter-card p-8 cursor-pointer hover-trigger reveal-text" data-cursor="hover" data-chapter="5" style="transition-delay: 0.4s">
+                    <div class="text-stone-500 text-sm tracking-widest mb-4">CHAPTER FIVE</div>
+                    <h3 class="font-serif text-2xl mb-4">Beliefs Are Instructions</h3>
+                    <p class="text-stone-400 text-sm leading-relaxed mb-6">The conversation happening inside you right now. Finding the real beliefs beneath the stated ones.</p>
+                    <div class="flex items-center text-stone-500 text-xs tracking-widest uppercase">
+                        <span>Explore</span>
+                        <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Chapter 6 -->
+                <div class="chapter-card p-8 cursor-pointer hover-trigger reveal-text" data-cursor="hover" data-chapter="6" style="transition-delay: 0.5s">
+                    <div class="text-stone-500 text-sm tracking-widest mb-4">CHAPTER SIX</div>
+                    <h3 class="font-serif text-2xl mb-4">The Inheritance</h3>
+                    <p class="text-stone-400 text-sm leading-relaxed mb-6">You are carrying things that were never yours to carry. Learning to tell the difference between inheritance and identity.</p>
+                    <div class="flex items-center text-stone-500 text-xs tracking-widest uppercase">
+                        <span>Explore</span>
+                        <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chapter Detail Modal (Hidden by default) -->
+            <div id="chapterModal" class="fixed inset-0 z-50 hidden items-center justify-center p-6 bg-stone-950/95 backdrop-blur-sm">
+                <div class="max-w-3xl w-full bg-stone-900 border border-stone-800 p-8 md:p-12 relative max-h-[80vh] overflow-y-auto">
+                    <button id="closeChapter" class="absolute top-6 right-6 text-stone-400 hover:text-stone-200 hover-trigger" data-cursor="hover">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                    <div id="chapterContent" class="prose prose-stone prose-invert max-w-none">
+                        <!-- Content injected via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Philosophy / Quote Section -->
+    <section id="philosophy" class="relative py-32 px-6 min-h-[60vh] flex items-center overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <div class="absolute inset-0 bg-gradient-to-r from-stone-950 via-stone-950/95 to-stone-950/90 z-10"></div>
+            <img src="/mnt/kimi/upload/spiritual life coaching.png" alt="Spiritual Life Coaching" class="w-full h-full object-cover opacity-30 parallax-layer" data-speed="0.3">
+        </div>
+        
+        <div class="relative z-20 max-w-4xl mx-auto">
+            <div class="relative h-96" id="quoteContainer">
+                <!-- Quote 1 -->
+                <div class="quote-slide active text-center" data-index="0">
+                    <svg class="w-12 h-12 text-stone-600 mx-auto mb-8" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z"/>
+                    </svg>
+                    <p class="font-serif text-2xl md:text-4xl leading-relaxed mb-8 text-stone-200">
+                        "The confusion of who you actually are with who you were taught to be is the source of more human suffering than almost any other single cause."
+                    </p>
+                    <div class="w-16 h-px bg-stone-600 mx-auto mb-4"></div>
+                    <p class="text-sm text-stone-500 uppercase tracking-widest">The Confusion of Identity</p>
+                </div>
+
+                <!-- Quote 2 -->
+                <div class="quote-slide text-center" data-index="1">
+                    <svg class="w-12 h-12 text-stone-600 mx-auto mb-8" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z"/>
+                    </svg>
+                    <p class="font-serif text-2xl md:text-4xl leading-relaxed mb-8 text-stone-200">
+                        "To be disconnected from all things is to be connected to all things."
+                    </p>
+                    <div class="w-16 h-px bg-stone-600 mx-auto mb-4"></div>
+                    <p class="text-sm text-stone-500 uppercase tracking-widest">Disconnection as the Path</p>
+                </div>
+
+                <!-- Quote 3 -->
+                <div class="quote-slide text-center" data-index="2">
+                    <svg class="w-12 h-12 text-stone-600 mx-auto mb-8" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z"/>
+                    </svg>
+                    <p class="font-serif text-2xl md:text-4xl leading-relaxed mb-8 text-stone-200">
+                        "You were never in danger. Not the self that is more than what happened to it."
+                    </p>
+                    <div class="w-16 h-px bg-stone-600 mx-auto mb-4"></div>
+                    <p class="text-sm text-stone-500 uppercase tracking-widest">The Walk Home</p>
+                </div>
+            </div>
+
+            <!-- Quote Navigation -->
+            <div class="flex justify-center items-center gap-4 mt-12">
+                <button class="p-2 text-stone-500 hover:text-stone-200 transition-colors hover-trigger" data-cursor="hover" id="prevQuote">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                </button>
+                <div class="flex gap-2" id="quoteIndicators">
+                    <div class="w-2 h-2 rounded-full bg-stone-200 cursor-pointer hover-trigger" data-cursor="hover" data-index="0"></div>
+                    <div class="w-2 h-2 rounded-full bg-stone-600 cursor-pointer hover-trigger" data-cursor="hover" data-index="1"></div>
+                    <div class="w-2 h-2 rounded-full bg-stone-600 cursor-pointer hover-trigger" data-cursor="hover" data-index="2"></div>
+                </div>
+                <button class="p-2 text-stone-500 hover:text-stone-200 transition-colors hover-trigger" data-cursor="hover" id="nextQuote">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Question Section -->
+    <section class="relative py-32 px-6 bg-stone-900/30">
+        <div class="max-w-3xl mx-auto text-center">
+            <h2 class="font-serif text-3xl md:text-4xl mb-12 reveal-text">A Question To Carry</h2>
+            <div class="space-y-8 reveal-text">
+                <p class="text-xl text-stone-300 font-serif italic leading-relaxed" id="rotatingQuestion">
+                    "Underneath everything I have been told I am, underneath everything I have experienced and survived and become—what is here that was here before all of it?"
+                </p>
+                <div class="flex justify-center gap-4">
+                    <button class="px-6 py-3 border border-stone-700 hover:border-stone-500 text-sm tracking-widest uppercase transition-all hover:bg-stone-800 hover-trigger" data-cursor="hover" id="newQuestion">
+                        Another Question
+                    </button>
+                    <button class="px-6 py-3 text-stone-500 hover:text-stone-300 text-sm tracking-widest uppercase transition-all hover-trigger" data-cursor="hover" id="reflectMode">
+                        Enter Reflection
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Connect Section -->
+    <section id="connect" class="relative py-32 px-6">
+        <div class="max-w-4xl mx-auto">
+            <div class="grid md:grid-cols-2 gap-16">
+                <div>
+                    <h2 class="font-serif text-4xl md:text-5xl mb-8 reveal-text">Connect</h2>
+                    <p class="text-stone-400 mb-8 leading-relaxed reveal-text">
+                        For speaking inquiries, spiritual direction, or to share what this work has opened in you. The conversation continues beyond these pages.
+                    </p>
+                    
+                    <div class="space-y-6 reveal-text">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 border border-stone-800 flex items-center justify-center">
+                                <svg class="w-5 h-5 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-xs text-stone-500 uppercase tracking-widest mb-1">Email</p>
+                                <a href="mailto:hello@wjconstantine.com" class="text-stone-300 hover:text-stone-100 transition-colors hover-trigger" data-cursor="hover">hello@wjconstantine.com</a>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 border border-stone-800 flex items-center justify-center">
+                                <svg class="w-5 h-5 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-xs text-stone-500 uppercase tracking-widest mb-1">Based</p>
+                                <p class="text-stone-300">United States</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-12 pt-8 border-t border-stone-800 reveal-text">
+                        <p class="text-xs text-stone-500 uppercase tracking-widest mb-4">Follow</p>
+                        <div class="flex gap-6">
+                            <a href="#" class="text-stone-400 hover:text-stone-200 transition-colors text-sm tracking-wider hover-trigger" data-cursor="hover">Instagram</a>
+                            <a href="#" class="text-stone-400 hover:text-stone-200 transition-colors text-sm tracking-wider hover-trigger" data-cursor="hover">Twitter</a>
+                            <a href="#" class="text-stone-400 hover:text-stone-200 transition-colors text-sm tracking-wider hover-trigger" data-cursor="hover">YouTube</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="reveal-text">
+                    <form class="space-y-6" id="contactForm">
+                        <div>
+                            <label class="block text-xs text-stone-500 uppercase tracking-widest mb-2">Name</label>
+                            <input type="text" class="w-full px-4 py-3 text-sm hover-trigger" data-cursor="hover" required>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-stone-500 uppercase tracking-widest mb-2">Email</label>
+                            <input type="email" class="w-full px-4 py-3 text-sm hover-trigger" data-cursor="hover" required>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-stone-500 uppercase tracking-widest mb-2">Message</label>
+                            <textarea rows="5" class="w-full px-4 py-3 text-sm resize-none hover-trigger" data-cursor="hover" required></textarea>
+                        </div>
+                        <button type="submit" class="w-full py-4 bg-stone-200 text-stone-950 text-sm tracking-widest uppercase hover:bg-stone-300 transition-colors hover-trigger" data-cursor="hover">
+                            Send Message
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="relative py-12 px-6 border-t border-stone-900">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="font-serif text-lg tracking-wider">WJ CONSTANTINE</div>
+            <div class="text-stone-600 text-xs tracking-widest uppercase">
+                © 2026 All Rights Reserved
+            </div>
+            <div class="flex gap-8 text-xs tracking-widest uppercase text-stone-500">
+                <a href="#" class="hover:text-stone-300 transition-colors hover-trigger" data-cursor="hover">Privacy</a>
+                <a href="#" class="hover:text-stone-300 transition-colors hover-trigger" data-cursor="hover">Terms</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Custom Cursor
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+        
+        window.addEventListener('mousemove', (e) => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+            
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+            
+            cursorOutline.animate({
+                left: `${posX}px`,
+                top: `${posY}px`
+            }, { duration: 500, fill: "forwards" });
+        });
+        
+        // Hover effects for cursor
+        document.querySelectorAll('.hover-trigger').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursorOutline.classList.add('hover');
+            });
+            el.addEventListener('mouseleave', () => {
+                cursorOutline.classList.remove('hover');
+            });
+        });
+
+        // Mobile Menu
+        const menuBtn = document.getElementById('menuBtn');
+        const closeMenu = document.getElementById('closeMenu');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+        
+        menuBtn.addEventListener('click', () => {
+            mobileMenu.classList.add('open');
+        });
+        
+        closeMenu.addEventListener('click', () => {
+            mobileMenu.classList.remove('open');
+        });
+        
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.remove('open');
+            });
+        });
+
+        // Scroll Reveal Animation
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+        
+        document.querySelectorAll('.reveal-text').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Parallax Effect
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            document.querySelectorAll('.parallax-layer').forEach(layer => {
+                const speed = layer.getAttribute('data-speed');
+                const yPos = -(scrolled * speed);
+                layer.style.transform = `translateY(${yPos}px)`;
+            });
+        });
+
+        // Chapter Modal Content
+        const chapterContent = {
+            1: {
+                title: "The Confusion of Identity",
+                subtitle: "Who told you who you are?",
+                content: `
+                    <p class="text-stone-300 mb-6 text-lg leading-relaxed">Before the story. Before the wound. Before the world told you who to be.</p>
+                    <p class="text-stone-400 mb-6 leading-relaxed">If you trace the answer back far enough—past the mirror, past the resume, past the diagnosis and the relationship history and the thing that happened that you don't talk about—you will find, at some point, a source that was not you.</p>
+                    <p class="text-stone-400 mb-6 leading-relaxed">A parent's voice. A teacher's assessment. A religion's definition. A culture's taxonomy. A series of experiences that arrived before you had the cognitive architecture to interrogate them, that landed in soft, uncritical ground, took root, and grew into something that eventually felt indistinguishable from identity.</p>
+                    <p class="text-stone-300 italic text-xl my-8 border-l-2 border-stone-600 pl-6">"This is where we begin. Not because identity is an illusion. But because the identity most people are defending with everything they have is not actually theirs."</p>
+                    <p class="text-stone-400 leading-relaxed">The work of this chapter is to begin—and beginning is all this chapter asks—to introduce a sliver of space between what you have been told you are and what is actually, continuously, undeniably present.</p>
+                `
+            },
+            2: {
+                title: "The Chosen Difficulty",
+                subtitle: "What if you chose this?",
+                content: `
+                    <p class="text-stone-300 mb-6 text-lg leading-relaxed">There is a question that lives underneath every human life that has known serious suffering.</p>
+                    <p class="text-stone-400 mb-6 leading-relaxed">What if the consciousness that you actually are—the one underneath the inventory, the one present before the installation began—what if that consciousness, before this life, with full awareness of what it would contain, looked at the totality of what was being offered and said: Yes. That one. I'll take that life.</p>
+                    <p class="text-stone-300 italic text-xl my-8 border-l-2 border-stone-600 pl-6">"Not because it was easy. Because of what it would build."</p>
+                    <p class="text-stone-400 mb-6 leading-relaxed">The difficult life does not produce its full yield in the middle of the fire. It produces it in what comes after—in what the person who survived it does with what the surviving made possible.</p>
+                    <p class="text-stone-400 leading-relaxed">That is still being written. By you. In the space of this present moment.</p>
+                `
+            },
+            3: {
+                title: "The Spectrum Is the Point",
+                subtitle: "The full range of human experience",
+                content: `
+                    <p class="text-stone-300 mb-6 text-lg leading-relaxed">Somewhere along the way, someone told you that the goal was to feel good. Not just occasionally. Consistently.</p>
+                    <p class="text-stone-400 mb-6 leading-relaxed">This idea is everywhere. It is also—quietly—one of the most damaging ideas in circulation. Not because peace is not real. It is. Not because joy is not worth pursuing. It is.</p>
+                    <p class="text-stone-400 mb-6 leading-relaxed">But because the premise underneath the pursuit—that difficult emotions are problems to be solved, obstacles to be cleared, evidence of insufficient spiritual development—that premise is false.</p>
+                    <p class="text-stone-300 italic text-xl my-8 border-l-2 border-stone-600 pl-6">"Difficult emotions are not errors. They are not evidence of misalignment or poor vibration or insufficient faith. They are information. The most honest, least manipulated information available to a human being."</p>
+                    <p class="text-stone-400 leading-relaxed">Grief tells you what mattered. Anger tells you where a boundary was crossed. Fear tells you what you care about enough to lose. The full spectrum, fully lived, is not just personal. It is what makes real connection possible.</p>
+                `
+            },
+            4: {
+                title: "The Filing System",
+                subtitle: "The categories built without your consent",
+                content: `
+                    <p class="text-stone-300 mb-6 text-lg leading-relaxed">You were sorted before you could object. Not maliciously, in most cases. But from the moment you arrived—in a specific body, in a specific place, to specific people—the world began filing you.</p>
+                    <p class="text-stone-400 mb-6 leading-relaxed">Boy or girl. This race. That religion. This class. That nationality. Normal or not. Enough or not. The filing happened quickly. It happened continuously. And it carried the full weight of every institution the culture had built to make sure it held.</p>
+                    <p class="text-stone-300 italic text-xl my-8 border-l-2 border-stone-600 pl-6">"By the time you were old enough to question any of it, the filing no longer felt like something done to you. It felt like fact."</p>
+                    <p class="text-stone-400 mb-6 leading-relaxed">The work is not to pretend categories don't exist. They do. They have consequences. But you cannot mistake them for the territory. That is where the damage lives.</p>
+                    <p class="text-stone-400 leading-relaxed">Under every category, under every classification, label, diagnosis, identity, and imposed definition—there is a human being. Specific. Unrepeatable. Irreducible.</p>
+                `
+            },
+            5: {
+                title: "Beliefs Are Instructions",
+                subtitle: "The code running beneath awareness",
+                content: `
+                    <p class="text-stone-300 mb-6 text-lg leading-relaxed">There is a conversation happening inside you right now. You are not aware of most of it. Not because you are inattentive. But because the most consequential part of that conversation was concluded long before you had the capacity to participate in it consciously.</p>
+                    <p class="text-stone-400 mb-6 leading-relaxed">These are your beliefs. Not your opinions. Not your stated positions. Your actual beliefs. And whether you have examined them or not, they are the primary instructions your experience is following.</p>
+                    <p class="text-stone-300 italic text-xl my-8 border-l-2 border-stone-600 pl-6">"The beliefs that run your life are not chosen in any meaningful sense. They were installed."</p>
+                    <p class="text-stone-400 mb-6 leading-relaxed">What you believe—at the level below what you say—shapes what you notice, what you pursue, what you tolerate, what you reject, and how you interpret what happens.</p>
+                    <p class="text-stone-400 leading-relaxed">The work is to identify the beliefs clearly enough that they can be seen as beliefs rather than facts. Not to erase the past. But to update the present. The instruction can change. By the only person who ever had the authority to write it.</p>
+                `
+            },
+            6: {
+                title: "The Inheritance",
+                subtitle: "What was never yours to carry",
+                content: `
+                    <p class="text-stone-300 mb-6 text-lg leading-relaxed">You are carrying things that were never yours to carry. Not metaphorically. Concretely—in how you move through the world, in the shape of your fears, the texture of your shame, the patterns that feel so familiar they pass as identity.</p>
+                    <p class="text-stone-400 mb-6 leading-relaxed">Some of what you are carrying belongs to your parents. Some of it belongs to people who have been dead for generations. And the work of this chapter is learning to tell the difference.</p>
+                    <p class="text-stone-300 italic text-xl my-8 border-l-2 border-stone-600 pl-6">"The most consequential inheritances are not material. They are operational. Patterns of relating. Structures of belief."</p>
+                    <p class="text-stone-400 mb-6 leading-relaxed">The practice is examining what you were given—belief, pattern, role, silence—and asking: Is this true? Is this mine? Does this serve the life I am actually living?</p>
+                    <p class="text-stone-400 leading-relaxed">What survives that question is yours. Not inherited. Chosen.</p>
+                `
+            }
+        };
+
+        // Chapter Modal Logic
+        const chapterCards = document.querySelectorAll('.chapter-card');
+        const chapterModal = document.getElementById('chapterModal');
+        const chapterContentDiv = document.getElementById('chapterContent');
+        const closeChapter = document.getElementById('closeChapter');
+
+        chapterCards.forEach(card => {
+            card.addEventListener('click', () => {
+                const chapterNum = card.getAttribute('data-chapter');
+                const content = chapterContent[chapterNum];
+                
+                chapterContentDiv.innerHTML = `
+                    <div class="text-stone-500 text-sm tracking-widest mb-2 uppercase">Chapter ${chapterNum}</div>
+                    <h3 class="font-serif text-3xl md:text-4xl mb-2 text-stone-200">${content.title}</h3>
+                    <p class="text-stone-400 italic mb-8 text-lg">${content.subtitle}</p>
+                    ${content.content}
+                `;
+                
+                chapterModal.classList.remove('hidden');
+                chapterModal.classList.add('flex');
+                document.body.style.overflow = 'hidden';
+            });
+        });
+
+        closeChapter.addEventListener('click', () => {
+            chapterModal.classList.add('hidden');
+            chapterModal.classList.remove('flex');
+            document.body.style.overflow = '';
+        });
+
+        chapterModal.addEventListener('click', (e) => {
+            if (e.target === chapterModal) {
+                chapterModal.classList.add('hidden');
+                chapterModal.classList.remove('flex');
+                document.body.style.overflow = '';
+            }
+        });
+
+        // Quote Slider
+        const quotes = document.querySelectorAll('.quote-slide');
+        const indicators = document.querySelectorAll('#quoteIndicators div');
+        const prevBtn = document.getElementById('prevQuote');
+        const nextBtn = document.getElementById('nextQuote');
+        let currentQuote = 0;
+
+        function showQuote(index) {
+            quotes.forEach((quote, i) => {
+                quote.classList.remove('active');
+                indicators[i].classList.remove('bg-stone-200');
+                indicators[i].classList.add('bg-stone-600');
+            });
+            
+            quotes[index].classList.add('active');
+            indicators[index].classList.remove('bg-stone-600');
+            indicators[index].classList.add('bg-stone-200');
+            currentQuote = index;
+        }
+
+        prevBtn.addEventListener('click', () => {
+            const newIndex = currentQuote === 0 ? quotes.length - 1 : currentQuote - 1;
+            showQuote(newIndex);
+        });
+
+        nextBtn.addEventListener('click', () => {
+            const newIndex = currentQuote === quotes.length - 1 ? 0 : currentQuote + 1;
+            showQuote(newIndex);
+        });
+
+        indicators.forEach((ind, i) => {
+            ind.addEventListener('click', () => showQuote(i));
+        });
+
+        // Auto-advance quotes
+        setInterval(() => {
+            const newIndex = currentQuote === quotes.length - 1 ? 0 : currentQuote + 1;
+            showQuote(newIndex);
+        }, 8000);
+
+        // Question Rotator
+        const questions = [
+            "Underneath everything I have been told I am, underneath everything I have experienced and survived and become—what is here that was here before all of it?",
+            "What have I become, specifically, because of what I have been through—that I could not have become any other way?",
+            "What emotion are you most reluctant to feel fully? Not the easy one. The one you redirect fastest.",
+            "Who are you still seeing primarily through their category? Where has the map replaced the person?",
+            "What would someone have to believe for this pattern to make perfect sense?",
+            "How long have you been this tired? Not the managed answer. The honest one.",
+            "What was I afraid of when I built this? Is that threat still here?",
+            "Who is here when no one is watching?"
+        ];
+
+        const questionEl = document.getElementById('rotatingQuestion');
+        const newQuestionBtn = document.getElementById('newQuestion');
+        let currentQuestion = 0;
+
+        newQuestionBtn.addEventListener('click', () => {
+            questionEl.style.opacity = '0';
+            setTimeout(() => {
+                currentQuestion = (currentQuestion + 1) % questions.length;
+                questionEl.textContent = `"${questions[currentQuestion]}"`;
+                questionEl.style.opacity = '1';
+            }, 300);
+        });
+
+        // Reflection Mode
+        const reflectBtn = document.getElementById('reflectMode');
+        let isReflectMode = false;
+
+        reflectBtn.addEventListener('click', () => {
+            isReflectMode = !isReflectMode;
+            if (isReflectMode) {
+                document.body.style.filter = 'brightness(0.7) contrast(1.1)';
+                reflectBtn.textContent = 'Exit Reflection';
+                reflectBtn.classList.add('text-stone-200');
+            } else {
+                document.body.style.filter = '';
+                reflectBtn.textContent = 'Enter Reflection';
+                reflectBtn.classList.remove('text-stone-200');
+            }
+        });
+
+        // Form Handling
+        const contactForm = document.getElementById('contactForm');
+        contactForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const btn = contactForm.querySelector('button');
+            const originalText = btn.textContent;
+            btn.textContent = 'Message Sent';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.disabled = false;
+                contactForm.reset();
+            }, 3000);
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Video placeholder
+        document.getElementById('watchVideo').addEventListener('click', () => {
+            alert('Video introduction coming soon. The book is available now.');
+        });
+    </script>
+</body>
+</html>
